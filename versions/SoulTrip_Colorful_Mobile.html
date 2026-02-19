@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SoulTrip Mobile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 10px;
+        }
+        .phone { 
+            width: 375px; 
+            height: 812px; 
+            background: #000; 
+            border-radius: 40px; 
+            padding: 8px; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .phone::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background: #000;
+            border-radius: 0 0 15px 15px;
+            z-index: 10;
+        }
+        .screen-container { 
+            width: 100%; 
+            height: 100%; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            border-radius: 32px; 
+            overflow: hidden; 
+            position: relative;
+        }
+        .status-bar {
+            height: 44px;
+            background: rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .screen { 
+            display: none; 
+            padding: 20px; 
+            height: calc(100% - 44px); 
+            color: white; 
+            text-align: center; 
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+        .screen.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .btn { 
+            width: 100%; 
+            padding: 16px; 
+            border: none; 
+            border-radius: 25px; 
+            font-size: 16px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            margin: 10px 0; 
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24); 
+            color: white; 
+        }
+        .btn-secondary { 
+            background: linear-gradient(135deg, #74b9ff, #0984e3); 
+            color: white; 
+        }
+        .btn-success { 
+            background: linear-gradient(135deg, #00b894, #00a085); 
+            color: white; 
+        }
+        .btn-warning { 
+            background: linear-gradient(135deg, #fdcb6e, #e17055); 
+            color: white; 
+        }
+        
+        .card { 
+            background: rgba(255,255,255,0.15); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            border-radius: 20px; 
+            padding: 20px; 
+            margin: 12px 0; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .card:hover, .card:active { 
+            background: rgba(255,255,255,0.25); 
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        .card.selected { 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24); 
+            border-color: rgba(255,255,255,0.5);
+            transform: scale(1.02);
+        }
+        
+        .experience-card { 
+            background: rgba(255,255,255,0.95); 
+            color: #2d3436; 
+            border-radius: 16px; 
+            padding: 20px; 
+            margin: 12px 0; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-left: 5px solid #00b894;
+        }
+        
+        .safety-card { 
+            background: linear-gradient(135deg, rgba(255,107,107,0.2), rgba(238,90,36,0.2)); 
+            border: 1px solid rgba(255,107,107,0.4); 
+            border-radius: 15px; 
+            padding: 16px; 
+            margin: 16px 0; 
+            backdrop-filter: blur(10px);
+        }
+        
+        .hotel-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(248,249,250,0.9));
+            color: #2d3436;
+            border-radius: 16px;
+            padding: 18px;
+            margin: 12px 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            border-left: 4px solid #fdcb6e;
+        }
+        
+        .thought-card {
+            background: linear-gradient(135deg, rgba(116,185,255,0.2), rgba(9,132,227,0.2));
+            border: 1px solid rgba(116,185,255,0.4);
+            border-radius: 15px;
+            padding: 16px;
+            margin: 12px 0;
+            text-align: left;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 { 
+            font-size: 48px; 
+            font-weight: 700; 
+            margin: 30px 0 15px 0; 
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        h2 { 
+            font-size: 28px; 
+            font-weight: 600; 
+            margin-bottom: 25px; 
+            color: white;
+        }
+        h3 { 
+            font-size: 18px; 
+            font-weight: 600; 
+            margin: 20px 0 10px 0; 
+        }
+        
+        .emoji-large { font-size: 80px; margin: 40px 0; }
+        .emoji-medium { font-size: 48px; margin: 15px 0; }
+        .emoji-small { font-size: 24px; margin-right: 8px; }
+        
+        .input-field { 
+            width: 90%; 
+            padding: 16px 20px; 
+            border: none; 
+            border-radius: 25px; 
+            font-size: 16px; 
+            margin: 15px 0; 
+            background: rgba(255,255,255,0.9); 
+            outline: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .textarea-field {
+            width: 90%;
+            height: 100px;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            margin: 15px 0;
+            background: rgba(255,255,255,0.9);
+            outline: none;
+            resize: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .badge-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .badge-calm { background: linear-gradient(135deg, #74b9ff, #0984e3); }
+        .badge-spiritual { background: linear-gradient(135deg, #a29bfe, #6c5ce7); }
+        .badge-early { background: linear-gradient(135deg, #fdcb6e, #e17055); }
+        .badge-night { background: linear-gradient(135deg, #636e72, #2d3436); }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,184,148,0.3);
+        }
+        
+        .certificate {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            color: #2d3436;
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin: 20px 0;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 3px solid #ffd700;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .control-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .sos-btn { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .audio-btn { background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; }
+        
+        .map-container {
+            background: linear-gradient(135deg, #e17055, #fdcb6e);
+            height: 160px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            margin: 20px 0;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .image-placeholder {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            height: 180px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .price-1 { color: #00b894; }
+        .price-2 { color: #fdcb6e; }
+        .price-3 { color: #e17055; }
+        .price-4 { color: #a29bfe; }
+        
+        @media (max-width: 400px) {
+            .phone { width: 100%; height: 100vh; border-radius: 0; padding: 0; }
+            .screen-container { border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="screen-container">
+            <div class="status-bar">
+                <span>9:41</span>
+                <span>📶 📶 📶 🔋</span>
+            </div>
+            
+            <!-- Screen 1: Splash -->
+            <div class="screen active" id="screen1">
+                <div class="emoji-large">🌟</div>
+                <h1>SoulTrip</h1>
+                <p style="font-size: 18px; opacity: 0.9; margin-bottom: 50px;">"Travel that feels, after dark"</p>
+                <button class="btn btn-primary" onclick="showScreen(2)">✨ Get Started</button>
+            </div>
+
+            <!-- Screen 2: Login -->
+            <div class="screen" id="screen2">
+                <div class="emoji-large">👋</div>
+                <h2>Welcome to SoulTrip</h2>
+                <p style="opacity: 0.8; margin-bottom: 30px;">Sign in to continue your journey</p>
+                <input type="text" class="input-field" placeholder="📱 Enter phone number">
+                <button class="btn btn-primary" onclick="showScreen(3)">🚀 Sign In</button>
+                <button class="btn btn-secondary" onclick="showScreen(3)">👤 Continue as Guest</button>
+            </div>
+
+            <!-- Screen 3: Emotion -->
+            <div class="screen" id="screen3">
+                <h2>How do you want to feel?</h2>
+                <p style="opacity: 0.8; margin-bottom: 25px;">Choose your emotional journey</p>
+                
+                <div class="card" onclick="selectEmotion('Calm', this)">
+                    <div class="emoji-medium">😌</div>
+                    <div style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Calm</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Find peace and tranquility</div>
+                </div>
+                <div class="card" onclick="selectEmotion('Spiritual', this)">
+                    <div class="emoji-medium">🙏</div>
+                    <div style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Spiritual</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Connect with your inner self</div>
+                </div>
+                <div class="card" onclick="selectEmotion('Reflective', this)">
+                    <div class="emoji-medium">🤔</div>
+                    <div style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Reflective</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Contemplate and discover</div>
+                </div>
+                
+                <button class="btn btn-success" onclick="showScreen(4)" id="nextBtn" disabled style="opacity: 0.5;">Continue Journey</button>
+            </div>
+
+            <!-- Screen 4: Day/Night -->
+            <div class="screen" id="screen4">
+                <h2>Choose Your Journey</h2>
+                <p style="opacity: 0.8; margin-bottom: 30px;">When do you want to explore?</p>
+                
+                <div class="card" onclick="selectType('DAY')" style="background: linear-gradient(135deg, #fdcb6e, #e17055);">
+                    <div class="emoji-medium">☀️</div>
+                    <div style="font-size: 24px; font-weight: 600; margin-bottom: 8px;">Day Tourism</div>
+                    <div style="font-size: 14px; opacity: 0.9;">Explore in the sunshine</div>
+                </div>
+                <div class="card" onclick="selectType('NIGHT')" style="background: linear-gradient(135deg, #2d3436, #636e72);">
+                    <div class="emoji-medium">🌙</div>
+                    <div style="font-size: 24px; font-weight: 600; margin-bottom: 8px;">Night Tourism</div>
+                    <div style="font-size: 14px; opacity: 0.9;">Discover after dark</div>
+                </div>
+            </div>
+
+            <!-- Screen 5: Experience List -->
+            <div class="screen" id="screen5">
+                <h2 id="expTitle">🏛️ Chennai Experiences</h2>
+                <div id="expList"></div>
+            </div>
+
+            <!-- Screen 6: Experience Detail -->
+            <div class="screen" id="screen6">
+                <div class="image-placeholder">📸</div>
+                <h2 id="detailTitle">Experience Name</h2>
+                <p id="detailDesc" style="opacity: 0.9; line-height: 1.6; margin: 15px 0;">Description here</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="emoji-small">⏰</div>
+                        <div id="detailTime" style="font-size: 12px;">Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="emoji-small">💭</div>
+                        <div id="detailEmotion" style="font-size: 12px;">Emotion</div>
+                    </div>
+                </div>
+                
+                <div class="safety-card">
+                    <div style="font-weight: 600; margin-bottom: 8px;">🛡️ Safety Information</div>
+                    <div id="safetyText" style="font-size: 14px; line-height: 1.4;">Route verified • Well-lit • Safe area</div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, rgba(253,203,110,0.2), rgba(225,112,85,0.2)); border-radius: 15px; padding: 16px; margin: 16px 0; border: 1px solid rgba(253,203,110,0.4);">
+                    <div style="font-weight: 600; margin-bottom: 8px;">⛽ Nearby Petrol Bunks</div>
+                    <div style="font-size: 14px; line-height: 1.4;">HP Petrol - 0.5km • Indian Oil 24/7 - 1.2km</div>
+                </div>
+                
+                <button class="btn btn-warning" onclick="showScreen(7)">🏨 Book Hotels</button>
+                <button class="btn btn-success" onclick="showScreen(8)">🚀 Start Experience</button>
+            </div>
+
+            <!-- Screen 7: Hotels -->
+            <div class="screen" id="screen7">
+                <h2>🏨 Nearby Hotels</h2>
+                <p style="opacity: 0.8; margin-bottom: 20px;">Choose your perfect stay</p>
+                
+                <div class="hotel-card" onclick="bookHotel('Hotel Savera')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; font-size: 16px;">🏨 Hotel Savera</div>
+                            <div style="color: #666; font-size: 14px;">📍 1.2km away • ⭐ 4.2/5</div>
+                            <div style="color: #666; font-size: 12px;">AC, WiFi, Restaurant, 24/7 Service</div>
+                        </div>
+                        <div class="price-3" style="font-size: 18px; font-weight: 600;">₹₹₹</div>
+                    </div>
+                </div>
+                
+                <div class="hotel-card" onclick="bookHotel('Beach Residency')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; font-size: 16px;">🏖️ Beach Residency</div>
+                            <div style="color: #666; font-size: 14px;">📍 0.9km away • ⭐ 4.0/5</div>
+                            <div style="color: #666; font-size: 12px;">Sea View, AC, WiFi, Restaurant</div>
+                        </div>
+                        <div class="price-2" style="font-size: 18px; font-weight: 600;">₹₹</div>
+                    </div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(0,160,133,0.2)); border-radius: 15px; padding: 12px; margin: 16px 0; border: 1px solid rgba(16,185,129,0.4);">
+                    <div style="font-weight: 600; font-size: 14px;">🛡️ Safety Guarantee</div>
+                    <div style="font-size: 13px; line-height: 1.3; margin-top: 4px;">All hotels have 24×7 reception and are within safe walking distance from experience locations.</div>
+                </div>
+                
+                <button class="btn btn-success" onclick="showScreen(8)">Continue to Experience</button>
+            </div>
+
+            <!-- Screen 8: Route -->
+            <div class="screen" id="screen8">
+                <h2>🗺️ Experience Route</h2>
+                <div class="map-container">📍 Live Navigation</div>
+                
+                <div style="background: rgba(255,255,255,0.15); border-radius: 15px; padding: 16px; margin: 20px 0; backdrop-filter: blur(10px);">
+                    <div style="font-weight: 600; margin-bottom: 10px;">📍 Route Points</div>
+                    <div style="font-size: 14px; line-height: 1.6; text-align: left;">
+                        1. 🚩 Starting Point - Begin journey<br>
+                        2. 📍 Checkpoint 1 - First landmark<br>
+                        3. 🎯 Main Attraction - Key destination<br>
+                        4. 🏁 Final Point - Experience end
+                    </div>
+                </div>
+                
+                <div id="nightSafety" class="safety-card" style="display: none;">
+                    <div style="font-weight: 600; margin-bottom: 8px;">🌙 Night Safety Guidance</div>
+                    <div style="font-size: 14px; line-height: 1.4;">
+                        • Stay on well-lit paths<br>
+                        • Keep emergency contacts ready<br>
+                        • Travel in groups when possible<br>
+                        • Use SOS button if needed
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="sosBtn" class="control-btn sos-btn" style="display: none;">🆘 SOS Emergency</button>
+                    <button class="control-btn audio-btn">🎧 Audio Guide</button>
+                </div>
+                
+                <button class="btn btn-warning" onclick="showScreen(9)">⛽ View Petrol Bunks</button>
+            </div>
+
+            <!-- Screen 9: Petrol Bunks -->
+            <div class="screen" id="screen9">
+                <h2>⛽ Nearby Stations</h2>
+                <p style="opacity: 0.8; margin-bottom: 20px;">Fuel up for your journey</p>
+                
+                <div class="experience-card" onclick="showScreen(10)" style="border-left-color: #00b894;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="text-align: left;">
+                            <div style="font-weight: 600; font-size: 16px;">⛽ HP Petrol Pump Marina</div>
+                            <div style="color: #666; font-size: 14px;">📍 0.5km away • ⏰ 6:00 AM - 10:00 PM</div>
+                            <div style="color: #666; font-size: 12px;">📞 044-2345-6789 • Fuel, Air, Restroom</div>
+                        </div>
+                        <div style="font-size: 24px;">⛽</div>
+                    </div>
+                </div>
+                
+                <div class="experience-card" onclick="showScreen(10)" style="border-left-color: #fdcb6e;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="text-align: left;">
+                            <div style="font-weight: 600; font-size: 16px;">⛽ Indian Oil Marina</div>
+                            <div style="color: #666; font-size: 14px;">📍 1.2km away • ⏰ 24/7 Service</div>
+                            <div style="color: #666; font-size: 12px;">📞 044-2345-6790 • Fuel, ATM, Snacks</div>
+                        </div>
+                        <div style="font-size: 24px;">⛽</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 10: Completed -->
+            <div class="screen" id="screen10">
+                <div class="emoji-large">🎉</div>
+                <h2 style="color: #00b894;">Experience Completed!</h2>
+                <div class="achievement-badge">
+                    🏆 <span id="badgeText">Calm</span> Badge Earned
+                </div>
+                
+                <div style="background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(0,160,133,0.2)); border-radius: 15px; padding: 16px; margin: 20px 0; border: 1px solid rgba(16,185,129,0.4);">
+                    <div style="font-weight: 600; margin-bottom: 8px;">✅ Safety Confirmed</div>
+                    <div style="font-size: 14px; line-height: 1.4;">You completed this experience following all safety protocols. Well done!</div>
+                </div>
+                
+                <p style="opacity: 0.9; margin: 20px 0; line-height: 1.5;">Congratulations! You've successfully completed your Chennai experience and earned your achievement badge.</p>
+                <button class="btn btn-primary" onclick="showScreen(11)">🏆 View Certificate</button>
+            </div>
+
+            <!-- Screen 11: Certificate -->
+            <div class="screen" id="screen11">
+                <div class="certificate">
+                    <div style="font-size: 40px; margin-bottom: 15px;">🏆</div>
+                    <h3 style="color: #1e40af; font-size: 20px; margin-bottom: 20px;">CERTIFICATE OF COMPLETION</h3>
+                    <p style="color: #6b7280;">This certifies that</p>
+                    <h3 style="color: #1e40af; margin: 15px 0; font-size: 22px;">Demo User</h3>
+                    <p style="color: #6b7280;">has successfully completed</p>
+                    <h3 style="margin: 15px 0; color: #2d3436;" id="certExp">Marina Beach Walk</h3>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; text-align: left; font-size: 14px;">
+                        <div><strong>🏙️ City:</strong> Chennai</div>
+                        <div><strong>📅 Date:</strong> <span id="certDate">Today</span></div>
+                        <div><strong>💭 Emotion:</strong> <span id="certEmotion">Calm</span></div>
+                        <div><strong>⏱️ Duration:</strong> 1.5 hours</div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #f3f4f6, #e5e7eb); width: 80px; height: 80px; margin: 20px auto; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 24px;">📱</div>
+                    
+                    <div style="display: flex; gap: 12px; margin-top: 20px;">
+                        <button style="flex: 1; background: linear-gradient(135deg, #00b894, #00a085); color: white; border: none; padding: 12px; border-radius: 20px; font-weight: 600;">📥 Download</button>
+                        <button style="flex: 1; background: linear-gradient(135deg, #74b9ff, #0984e3); color: white; border: none; padding: 12px; border-radius: 20px; font-weight: 600;">📤 Share</button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="showScreen(12)">📖 View Journey Log</button>
+                <button class="btn btn-primary" onclick="showScreen(1)">🌟 Start New Journey</button>
+            </div>
+
+            <!-- Screen 12: Journey Log -->
+            <div class="screen" id="screen12">
+                <h2>📖 Journey Log</h2>
+                <p style="opacity: 0.8; margin-bottom: 25px;">Your travel memories and achievements</p>
+                
+                <h3 style="color: #00b894;">✅ Completed Experiences</h3>
+                <div class="thought-card">
+                    <div style="font-weight: 600; margin-bottom: 8px;">🏖️ Marina Beach Morning Walk</div>
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 8px;">🏆 Calm Badge • ⭐ 5/5 • Today</div>
+                    <div style="font-style: italic; font-size: 14px; line-height: 1.4;">"Absolutely peaceful! The sunrise was magical and I felt so relaxed. Perfect way to start the day in Chennai."</div>
+                </div>
+                
+                <div class="thought-card">
+                    <div style="font-weight: 600; margin-bottom: 8px;">🏛️ Kapaleeshwarar Temple Visit</div>
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 8px;">🏆 Spiritual Badge • ⭐ 5/5 • Yesterday</div>
+                    <div style="font-style: italic; font-size: 14px; line-height: 1.4;">"The temple architecture is breathtaking. I felt a deep spiritual connection and learned so much about Tamil culture."</div>
+                </div>
+                
+                <h3 style="color: #74b9ff;">💭 Share Your Experience</h3>
+                <textarea id="thoughtsInput" class="textarea-field" placeholder="How was your experience? Share your thoughts and feelings..."></textarea>
+                <div style="display: flex; gap: 10px; margin: 15px 0;">
+                    <button onclick="addThought()" style="flex: 1; padding: 12px; border: none; border-radius: 20px; background: linear-gradient(135deg, #00b894, #00a085); color: white; font-weight: 600;">💬 Add Thought</button>
+                    <button onclick="shareExperience()" style="flex: 1; padding: 12px; border: none; border-radius: 20px; background: linear-gradient(135deg, #74b9ff, #0984e3); color: white; font-weight: 600;">📤 Share</button>
+                </div>
+                
+                <h3 style="color: #fdcb6e;">🏆 Your Achievements</h3>
+                <div class="badge-container">
+                    <div class="badge badge-calm">😌 Calm Explorer</div>
+                    <div class="badge badge-spiritual">🙏 Spiritual Seeker</div>
+                    <div class="badge badge-early">🌅 Early Bird</div>
+                    <div class="badge badge-night">🌙 Night Explorer</div>
+                </div>
+                
+                <h3 style="color: #ff7675;">📊 Your Stats</h3>
+                <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px; margin: 15px 0; border: 1px solid rgba(255,255,255,0.2);">
+                    <div style="display: flex; justify-content: space-between; margin: 12px 0; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <span>🎯 Total Experiences:</span><strong>2</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin: 12px 0; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <span>💝 Favorite Emotion:</span><strong>Calm</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin: 12px 0; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <span>🏙️ Cities Explored:</span><strong>Chennai</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin: 12px 0; padding: 8px 0;">
+                        <span>🛡️ Safety Score:</span><strong style="color: #00b894;">100% ✅</strong>
+                    </div>
+                </div>
+                
+                <div id="userThoughts" style="margin: 20px 0;"></div>
+                
+                <button class="btn btn-primary" onclick="showScreen(1)">🌟 Start New Journey</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedEmotion = '';
+        let selectedType = '';
+
+        function showScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen' + num).classList.add('active');
+        }
+
+        function selectEmotion(emotion, element) {
+            selectedEmotion = emotion;
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('nextBtn').style.opacity = '1';
+            document.getElementById('badgeText').textContent = emotion;
+            document.getElementById('certEmotion').textContent = emotion;
+            document.getElementById('detailEmotion').textContent = emotion;
+        }
+
+        function selectType(type) {
+            selectedType = type;
+            document.getElementById('expTitle').textContent = '🏛️ Chennai ' + type + ' Experiences';
+            
+            let expName = '', expDesc = '', safetyInfo = '';
+            
+            if (type === 'DAY') {
+                if (selectedEmotion === 'Calm') {
+                    expName = 'Marina Beach Morning Walk';
+                    expDesc = 'Experience the serenity of Chennai\'s coastline with a peaceful sunrise walk along Marina Beach';
+                    safetyInfo = 'Popular jogging track • Well-lit area • High crowd density • Beach patrol present';
+                } else if (selectedEmotion === 'Spiritual') {
+                    expName = 'Kapaleeshwarar Temple Visit';
+                    expDesc = 'Immerse yourself in ancient Tamil architecture and spirituality at this magnificent temple';
+                    safetyInfo = 'Temple security present • Daylight hours • Tourist-friendly environment • Volunteers available';
+                } else {
+                    expName = 'Government Museum Exploration';
+                    expDesc = 'Journey through centuries of art, culture, and history with Tamil heritage artifacts';
+                    safetyInfo = 'Museum security • Controlled environment • Professional guides available • Safe premises';
+                }
+            } else {
+                if (selectedEmotion === 'Spiritual') {
+                    expName = 'Mylapore Night Heritage Walk';
+                    expDesc = 'Experience the mystical evening atmosphere walking through ancient temple streets with local stories';
+                    safetyInfo = 'Verified safe route • Local guides present • Police patrol points • Well-lit streets';
+                } else {
+                    expName = 'Besant Nagar Beach Walk';
+                    expDesc = 'Reflect under the stars with ocean waves as your soundtrack in this peaceful night walk';
+                    safetyInfo = 'Beach security present • Popular evening area • Emergency contacts available • Lifeguard posts';
+                }
+                document.getElementById('nightSafety').style.display = 'block';
+                document.getElementById('sosBtn').style.display = 'block';
+            }
+            
+            document.getElementById('expList').innerHTML = `
+                <div class="experience-card" onclick="showExperience('${expName}', '${expDesc}', '${safetyInfo}')" style="border-left-color: ${type === 'DAY' ? '#fdcb6e' : '#a29bfe'};">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="text-align: left; flex: 1;">
+                            <div style="font-weight: 600; font-size: 16px; margin-bottom: 6px;">${type === 'DAY' ? '☀️' : '🌙'} ${expName}</div>
+                            <div style="color: #666; font-size: 14px; margin-bottom: 4px;">${type === 'DAY' ? '6:00 AM - 7:30 AM' : '7:30 PM - 9:00 PM'} • 1.5 hours</div>
+                            ${type === 'NIGHT' ? '<div style="color: #00b894; font-size: 13px; font-weight: 500;">🛡️ Safety Verified</div>' : ''}
+                        </div>
+                        <div style="font-size: 32px;">${type === 'DAY' ? '☀️' : '🌙'}</div>
+                    </div>
+                </div>
+            `;
+            
+            showScreen(5);
+        }
+
+        function showExperience(name, desc, safety) {
+            document.getElementById('detailTitle').textContent = name;
+            document.getElementById('detailDesc').textContent = desc;
+            document.getElementById('safetyText').textContent = safety;
+            document.getElementById('certExp').textContent = name;
+            document.getElementById('certDate').textContent = new Date().toLocaleDateString();
+            document.getElementById('detailTime').textContent = selectedType === 'DAY' ? '6:00 AM - 7:30 AM' : '7:30 PM - 9:00 PM';
+            showScreen(6);
+        }
+
+        function bookHotel(name) {
+            alert('🏨 ' + name + ' booked successfully!\n\n✅ Room reserved for tonight\n📧 Confirmation sent to email\n📱 Check-in details in SMS\n🛡️ 24×7 reception confirmed');
+        }
+
+        function addThought() {
+            const input = document.getElementById('thoughtsInput');
+            const thought = input.value.trim();
+            if (thought) {
+                const thoughtsDiv = document.getElementById('userThoughts');
+                const newThought = document.createElement('div');
+                newThought.className = 'thought-card';
+                newThought.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 8px;">💭 Your Personal Thought</div>
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 8px;">🕐 Just now</div>
+                    <div style="font-style: italic; font-size: 14px; line-height: 1.4;">"${thought}"</div>
+                `;
+                thoughtsDiv.appendChild(newThought);
+                input.value = '';
+                alert('💬 Your thought has been added to your journey log!');
+            } else {
+                alert('📝 Please write your thoughts first!');
+            }
+        }
+
+        function shareExperience() {
+            const input = document.getElementById('thoughtsInput');
+            const thought = input.value.trim();
+            if (thought) {
+                alert('📤 Experience shared successfully!\n\n📱 Posted to social media\n📧 Sent to friends\n⭐ Added to SoulTrip community\n🌟 Inspiring other travelers!');
+                addThought();
+            } else {
+                alert('📝 Please write your thoughts first to share!');
+            }
+        }
+    </script>
+</body>
+</html>

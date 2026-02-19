@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-fredoka);
+  --font-display: "Fredoka", sans-serif;
+
+  /* Cosmic Theme Configuration */
+  --color-background: #0a050f;
+  --color-foreground: #ffffff;
+
+  --color-soul-dark: #0a050f;
+  --color-soul-purple: #1a1025;
+  --color-soul-accent: #ffffff;
+
+  /* Remap Soul Colors to Cosmic Palette or High Contrast */
+  --color-soul-pink: #d946ef;
+  /* Magenta */
+  --color-soul-mint: #4ade80;
+  /* Neon Green */
+  --color-soul-yellow: #facc15;
+  /* Bright Yellow */
+  --color-soul-calm: #1E293B;
+  /* Slate 800 */
+  --color-soul-spiritual: #4C1D95;
+  /* Violet 900 */
+  --color-soul-joyful: #BE185D;
+  /* Pink 700 */
+  --color-soul-adventure: #B91C1C;
+  /* Red 700 */
+  --color-soul-healing: #0E7490;
+  /* Cyan 700 */
+  --color-soul-solo: #0F172A;
+  /* Slate 900 */
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-bounce-slow: bounce-slow 3s infinite;
+  --animate-spin-slow: spin 10s linear infinite;
+  --animate-pulse-glow: pulse-glow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-fog: fog 20s linear infinite;
+
+  @keyframes float {
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+
+  @keyframes bounce-slow {
+
+    0%,
+    100% {
+      transform: translateY(-10%);
+      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+    }
+
+    50% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+  }
+
+  @keyframes pulse-glow {
+
+    0%,
+    100% {
+      opacity: 1;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    50% {
+      opacity: 0.5;
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.2);
+    }
+  }
+
+  @keyframes squish {
+
+    0%,
+    100% {
+      transform: scale(1, 1);
+    }
+
+    50% {
+      transform: scale(1.1, 0.9);
+    }
+  }
+}
+
+:root {
+  /* Dark Cosmic Variables */
+  --background: #0a050f;
+  --foreground: #ffffff;
+
+  --card: #1a1025;
+  --card-foreground: #ffffff;
+
+  --popover: #0a050f;
+  --popover-foreground: #ffffff;
+
+  --primary: #ffffff;
+  --primary-foreground: #0a050f;
+
+  --secondary: #2e1065;
+  --secondary-foreground: #ffffff;
+
+  --muted: #1e1b4b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #d946ef;
+  --accent-foreground: #ffffff;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #2e1065;
+  --input: #1a1025;
+  --ring: #d946ef;
+
+  --radius: 1rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased uppercase overflow-x-hidden;
+    font-family: var(--font-display);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    cursor: default;
+  }
+}
